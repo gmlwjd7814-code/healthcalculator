@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>건강 지표 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F0E8;
+    --bg-card: #FDFAF4;
+    --green: #2D6A4F;
+    --green-dark: #1B4332;
+    --green-light: #52B788;
+    --green-pale: #D8F3DC;
+    --text: #1C2B1E;
+    --text-muted: #5A6B5E;
+    --text-light: #8A9E8E;
+    --border: #D4CBB8;
+    --border-light: #E8E0D0;
+    --accent: #40916C;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HERO HEADER ── */
+  .hero {
+    text-align: center;
+    padding: 56px 24px 40px;
+    background: var(--bg);
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(42px, 8vw, 68px);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── TABS ── */
+  .tabs-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 0 20px 32px;
+    background: var(--bg);
+  }
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: #E8E1D4;
+    border-radius: 50px;
+    padding: 4px;
+  }
+  .tab {
+    padding: 10px 26px;
+    font-size: 14px;
+    font-weight: 400;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text-muted);
+    border: none;
+    background: transparent;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--green);
+    color: #fff;
+    font-weight: 500;
+    box-shadow: 0 2px 10px rgba(45, 106, 79, 0.35);
+  }
+
+  /* ── MAIN CARD ── */
+  .main-card {
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-light);
+    padding: 32px 36px 36px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 20px;
+  }
+
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .form-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .field input, .field select {
+    height: 52px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 16px;
+    font-size: 16px;
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--green);
+    background: #fff;
+  }
+  .field input::placeholder { color: var(--text-light); }
+
+  /* unit toggle */
+  .unit-toggle { display: flex; gap: 8px; margin-bottom: 20px; }
+  .utbtn {
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.18s;
+  }
+  .utbtn.active {
+    border-color: var(--green);
+    background: var(--green-pale);
+    color: var(--green-dark);
+  }
+
+  /* ── CALC BUTTON ── */
+  .btn-calc {
+    width: 100%;
+    height: 56px;
+    background: var(--green);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    font-family: 'Noto Sans KR', sans-serif;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: background 0.2s, transform 0.12s;
+    margin-top: 4px;
+  }
+  .btn-calc:hover { background: var(--green-dark); }
+  .btn-calc:active { transform: scale(0.99); }
+
+  /* ── RESULTS ── */
+  .results { display: none; margin-top: 28px; }
+  .results.show { display: block; }
+
+  .result-hero {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .result-num {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .result-unit {
+    font-size: 18px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 5px 16px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+
+  /* BMI bar */
+  .bmi-bar-wrap { margin: 16px 0 6px; }
+  .bmi-bar-track {
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(to right, #52B788 0%, #52B788 30%, #FAC775 55%, #F0997B 75%, #E24B4A 100%);
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .bmi-indicator {
+    position: absolute;
+    top: -5px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    transform: translateX(-50%);
+    transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .bmi-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-light);
+    letter-spacing: 0.3px;
+  }
+
+  /* metric grid */
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .metric-box {
+    background: var(--bg);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .metric-box .mlabel { font-size: 11px; color: var(--text-light); margin-bottom: 6px; letter-spacing: 0.5px; }
+  .metric-box .mvalue { font-size: 20px; font-weight: 700; color: var(--text); }
+  .metric-box .munit { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* HR zones */
+  .zone-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .zone-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-light);
+  }
+  .zone-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .zone-name { flex: 1; font-size: 13px; color: var(--text); }
+  .zone-range { font-size: 14px; font-weight: 700; color: var(--text); }
+  .zone-bpm { font-size: 11px; color: var(--text-muted); margin-left: 2px; }
+
+  /* water progress */
+  .water-circles { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 12px; }
+  .wcup {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.3s;
+  }
+  .wcup.filled { background: var(--green-pale); border-color: var(--green-light); }
+
+  .result-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--green);
+  }
+
+  /* section hide */
+  .sec { display: none; }
+  .sec.show { display: block; }
+
+  @media (max-width: 520px) {
+    .card { padding: 24px 20px 28px; }
+    .form-grid, .form-grid.cols3 { grid-template-columns: 1fr 1fr; }
+    .metric-grid { grid-template-columns: 1fr 1fr; }
+    .result-num { font-size: 52px; }
+    .tabs { gap: 0; }
+    .tab { padding: 9px 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Health Metrics</div>
+  <div class="hero-title">건강 지표<br>계산기</div>
+  <div class="hero-sub">나의 신체 수치를 과학적으로 분석하세요</div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('bmi')">BMI</button>
+    <button class="tab" onclick="switchTab('bmr')">기초대사량</button>
+    <button class="tab" onclick="switchTab('water')">수분 섭취</button>
+    <button class="tab" onclick="switchTab('hr')">심박수 구간</button>
+  </div>
+</div>
+
+<div class="main-card">
+  <div class="card">
+
+    <!-- BMI -->
+    <div id="sec-bmi" class="sec show">
+      <div class="card-title">체질량지수 (BMI)</div>
+      <div class="card-desc">체중(kg)을 키(m)의 제곱으로 나눈 값으로 비만도를 측정합니다. 근육량 등은 반영되지 않으므로 참고용으로 활용하세요.</div>
+      <div class="unit-toggle">
+        <button class="utbtn active" id="u-cm" onclick="setUnit('cm')">cm / kg</button>
+        <button class="utbtn" id="u-ft" onclick="setUnit('ft')">ft·in / lbs</button>
+      </div>
+      <div id="bmi-cm" class="form-grid">
+        <div class="field"><label>키 (CM)</label><input type="number" id="b-hcm" placeholder="170" min="100" max="250"></div>
+        <div class="field"><label>체중 (KG)</label><input type="number" id="b-wkg" placeholder="65" min="20" max="300"></div>
+      </div>
+      <div id="bmi-ft" class="form-grid cols3" style="display:none">
+        <div class="field"><label>키 (FT)</label><input type="number" id="b-hft" placeholder="5" min="3" max="8"></div>
+        <div class="field"><label>키 (IN)</label><input type="number" id="b-hin" placeholder="7" min="0" max="11"></div>
+        <div class="field"><label>체중 (LBS)</label><input type="number" id="b-wlb" placeholder="143" min="44" max="660"></div>
+      </div>
+      <button class="btn-calc" onclick="calcBMI()">계산하기</button>
+      <div class="results" id="res-bmi">
+        <div class="result-hero">
+          <div class="result-num" id="bmi-num">—</div>
+          <div class="result-unit">BMI</div>
+        </div>
+        <div id="bmi-badge" class="status-badge">—</div>
+        <div class="bmi-bar-wrap">
+          <div class="bmi-bar-track"><div class="bmi-indicator" id="bmi-dot" style="left:0%"></div></div>
+          <div class="bmi-labels"><span>저체중 &lt;18.5</span><span>정상 ~22.9</span><span>과체중 ~24.9</span><span>비만 ≥25</span></div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-box"><div class="mlabel">표준 체중</div><div class="mvalue" id="bmi-ideal">—</div><div class="munit">kg</div></div>
+          <div class="metric-box"><div class="mlabel">체중 차이</div><div class="mvalue" id="bmi-diff">—</div><div class="munit">kg</div></div>
+          <div class="metric-box"><div class="mlabel">체중 범주</div><div class="mvalue" id="bmi-cat2" style="font-size:15px">—</div></div>
+        </div>
+        <div class="result-desc" id="bmi-desc"></div>
+      </div>
+    </div>
+
+    <!-- 기초대사량 -->
+    <div id="sec-bmr" class="sec">
+      <div class="card-title">기초대사량 (BMR)</div>
+      <div class="card-desc">완전한 안정 상태에서 생명 유지에 필요한 최소 칼로리입니다. Mifflin-St Jeor 공식을 사용합니다.</div>
+      <div class="form-grid">
+        <div class="field"><label>성별</label>
+          <select id="bmr-sex"><option value="m">남성</option><option value="f">여성</option></select>
+        </div>
+        <div class="field"><label>나이 (세)</label><input type="number" id="bmr-age" placeholder="35" min="10" max="100"></div>
+        <div class="field"><label>키 (CM)</label><input type="number" id="bmr-h" placeholder="170" min="100" max="250"></div>
+        <div class="field"><label>체중 (KG)</label><input type="number" id="bmr-w" placeholder="65" min="20" max="300"></div>
+      </div>
+      <div class="field" style="margin-bottom:20px"><label>활동 수준</label>
+        <select id="bmr-act">
+          <option value="1.2">거의 운동 안함 (사무직)</option>
+          <option value="1.375">가벼운 운동 (주 1–3회)</option>
+          <option value="1.55">보통 운동 (주 3–5회)</option>
+          <option value="1.725">활발한 운동 (주 6–7회)</option>
+          <option value="1.9">매우 강한 운동 (하루 2회)</option>
+        </select>
+      </div>
+      <button class="btn-calc" onclick="calcBMR()">계산하기</button>
+      <div class="results" id="res-bmr">
+        <div class="result-hero">
+          <div class="result-num" id="bmr-num">—</div>
+          <div class="result-unit">kcal/일</div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-box"><div class="mlabel">기초대사량</div><div class="mvalue" id="bmr-base">—</div><div class="munit">kcal/일</div></div>
+          <div class="metric-box"><div class="mlabel">유지 칼로리</div><div class="mvalue" id="bmr-tdee">—</div><div class="munit">kcal/일</div></div>
+          <div class="metric-box"><div class="mlabel">다이어트 목표</div><div class="mvalue" id="bmr-diet">—</div><div class="munit">kcal/일</div></div>
+        </div>
+        <div class="result-desc" id="bmr-desc"></div>
+      </div>
+    </div>
+
+    <!-- 수분 섭취 -->
+    <div id="sec-water" class="sec">
+      <div class="card-title">하루 수분 섭취량</div>
+      <div class="card-desc">체중·나이·성별·활동 수준을 반영한 개인화된 일일 권장 수분량을 계산합니다.</div>
+      <div class="form-grid">
+        <div class="field"><label>체중 (KG)</label><input type="number" id="w-wt" placeholder="65" min="20" max="300"></div>
+        <div class="field"><label>나이 (세)</label><input type="number" id="w-age" placeholder="35" min="1" max="100"></div>
+        <div class="field"><label>성별</label>
+          <select id="w-sex"><option value="m">남성</option><option value="f">여성</option></select>
+        </div>
+        <div class="field"><label>활동 수준</label>
+          <select id="w-act">
+            <option value="1.0">낮음 (사무직)</option>
+            <option value="1.2">보통 (주 3회)</option>
+            <option value="1.5">높음 (매일 운동)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcWater()">계산하기</button>
+      <div class="results" id="res-water">
+        <div class="result-hero">
+          <div class="result-num" id="w-num">—</div>
+          <div class="result-unit">mL</div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-box"><div class="mlabel">컵 기준 (200mL)</div><div class="mvalue" id="w-cups">—</div><div class="munit">컵</div></div>
+          <div class="metric-box"><div class="mlabel">음식 수분 (30%)</div><div class="mvalue" id="w-food">—</div><div class="munit">mL</div></div>
+          <div class="metric-box"><div class="mlabel">직접 음용량</div><div class="mvalue" id="w-drink">—</div><div class="munit">mL</div></div>
+        </div>
+        <div style="margin-top:16px; font-size:12px; color:var(--text-muted); margin-bottom:8px; letter-spacing:0.5px;">한 컵씩 체크하며 목표를 달성해보세요</div>
+        <div class="water-circles" id="w-cups-grid"></div>
+        <div class="result-desc" id="w-desc"></div>
+      </div>
+    </div>
+
+    <!-- 심박수 구간 -->
+    <div id="sec-hr" class="sec">
+      <div class="card-title">목표 심박수 구간</div>
+      <div class="card-desc">Karvonen 공식을 사용하여 안정시 심박수를 반영한 정확한 운동 강도별 심박수 구간을 계산합니다.</div>
+      <div class="form-grid">
+        <div class="field"><label>나이 (세)</label><input type="number" id="hr-age" placeholder="35" min="10" max="100"></div>
+        <div class="field"><label>안정시 심박수 (BPM)</label><input type="number" id="hr-rest" placeholder="70" min="30" max="120"></div>
+      </div>
+      <button class="btn-calc" onclick="calcHR()">계산하기</button>
+      <div class="results" id="res-hr">
+        <div class="result-hero">
+          <div class="result-num" id="hr-max-num">—</div>
+          <div class="result-unit">bpm 최대</div>
+        </div>
+        <div class="zone-list" id="hr-zones"></div>
+        <div class="result-desc" id="hr-desc"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let unitMode = 'cm';
+
+function switchTab(t) {
+  const tabs = ['bmi','bmr','water','hr'];
+  document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('active', tabs[i] === t));
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('show'));
+  document.getElementById('sec-' + t).classList.add('show');
+}
+
+function setUnit(u) {
+  unitMode = u;
+  document.getElementById('u-cm').classList.toggle('active', u === 'cm');
+  document.getElementById('u-ft').classList.toggle('active', u === 'ft');
+  document.getElementById('bmi-cm').style.display = u === 'cm' ? 'grid' : 'none';
+  document.getElementById('bmi-ft').style.display = u === 'ft' ? 'grid' : 'none';
+}
+
+const bmiCats = [
+  { max: 18.5, label: '저체중', badge: '#B5D4F4', text: '#185FA5', desc: '체중이 정상 범위보다 낮습니다. 균형 잡힌 영양 섭취와 적절한 식이요법이 필요할 수 있습니다.' },
+  { max: 23,   label: '정상',   badge: '#D8F3DC', text: '#1B4332', desc: '정상 체중 범위입니다. 현재의 건강한 생활 습관을 유지하며 꾸준히 관리하세요.' },
+  { max: 25,   label: '과체중', badge: '#FAEEDA', text: '#854F0B', desc: '과체중 범위입니다. 규칙적인 운동과 균형 잡힌 식사로 체중 관리가 필요합니다.' },
+  { max: 30,   label: '비만 1단계', badge: '#FAECE7', text: '#993C1D', desc: '비만 1단계입니다. 의료진과 상담하여 체계적인 체중 감량 계획을 세우는 것이 권장됩니다.' },
+  { max: Infinity, label: '고도비만', badge: '#FCEBEB', text: '#791F1F', desc: '고도비만 범위입니다. 건강 위험이 증가합니다. 반드시 전문 의료진과 상담하세요.' },
+];
+
+function calcBMI() {
+  let h, w;
+  if (unitMode === 'cm') {
+    h = (parseFloat(document.getElementById('b-hcm').value) || 0) / 100;
+    w = parseFloat(document.getElementById('b-wkg').value) || 0;
+  } else {
+    const ft = parseFloat(document.getElementById('b-hft').value) || 0;
+    const inch = parseFloat(document.getElementById('b-hin').value) || 0;
+    h = (ft * 12 + inch) * 0.0254;
+    w = (parseFloat(document.getElementById('b-wlb').value) || 0) * 0.453592;
+  }
+  if (!h || !w) return;
+  const bmi = w / (h * h);
+  const ideal = 22 * h * h;
+  const diff = w - ideal;
+  const cat = bmiCats.find(c => bmi < c.max);
+  document.getElementById('bmi-num').textContent = bmi.toFixed(1);
+  const badge = document.getElementById('bmi-badge');
+  badge.textContent = cat.label;
+  badge.style.background = cat.badge;
+  badge.style.color = cat.text;
+  document.getElementById('bmi-ideal').textContent = ideal.toFixed(1);
+  document.getElementById('bmi-diff').textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1);
+  document.getElementById('bmi-cat2').textContent = cat.label;
+  document.getElementById('bmi-desc').textContent = cat.desc;
+  const pct = Math.min(Math.max((bmi - 14) / (36 - 14), 0), 1) * 100;
+  document.getElementById('bmi-dot').style.left = pct + '%';
+  document.getElementById('res-bmi').classList.add('show');
+}
+
+function calcBMR() {
+  const sex = document.getElementById('bmr-sex').value;
+  const age = parseFloat(document.getElementById('bmr-age').value) || 0;
+  const h = parseFloat(document.getElementById('bmr-h').value) || 0;
+  const w = parseFloat(document.getElementById('bmr-w').value) || 0;
+  const act = parseFloat(document.getElementById('bmr-act').value);
+  if (!age || !h || !w) return;
+  const bmr = sex === 'm'
+    ? 10 * w + 6.25 * h - 5 * age + 5
+    : 10 * w + 6.25 * h - 5 * age - 161;
+  const tdee = bmr * act;
+  const diet = tdee - 500;
+  document.getElementById('bmr-num').textContent = Math.round(tdee).toLocaleString();
+  document.getElementById('bmr-base').textContent = Math.round(bmr).toLocaleString();
+  document.getElementById('bmr-tdee').textContent = Math.round(tdee).toLocaleString();
+  document.getElementById('bmr-diet').textContent = Math.round(diet).toLocaleString();
+  document.getElementById('bmr-desc').textContent = `기초대사량 ${Math.round(bmr).toLocaleString()} kcal, 유지 칼로리 ${Math.round(tdee).toLocaleString()} kcal입니다. 체중 감량을 원한다면 하루 ${Math.round(diet).toLocaleString()} kcal를 목표로 하세요 (약 500kcal 결핍).`;
+  document.getElementById('res-bmr').classList.add('show');
+}
+
+function calcWater() {
+  const wt = parseFloat(document.getElementById('w-wt').value) || 0;
+  const age = parseFloat(document.getElementById('w-age').value) || 0;
+  const sex = document.getElementById('w-sex').value;
+  const act = parseFloat(document.getElementById('w-act').value);
+  if (!wt || !age) return;
+  let base = wt * 35;
+  if (sex === 'm') base *= 1.05;
+  if (age > 65) base *= 0.9;
+  const total = Math.round(base * act);
+  const food = Math.round(total * 0.3);
+  const drink = total - food;
+  const cups = Math.round(total / 200);
+  document.getElementById('w-num').textContent = total.toLocaleString();
+  document.getElementById('w-cups').textContent = cups;
+  document.getElementById('w-food').textContent = food.toLocaleString();
+  document.getElementById('w-drink').textContent = drink.toLocaleString();
+  document.getElementById('w-desc').textContent = `하루 ${total.toLocaleString()} mL 중 음식으로 약 ${food.toLocaleString()} mL(30%)를 섭취하므로, 물이나 음료로 직접 ${drink.toLocaleString()} mL를 마시는 것이 좋습니다.`;
+  // render cup grid
+  const grid = document.getElementById('w-cups-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < cups; i++) {
+    const d = document.createElement('div');
+    d.className = 'wcup';
+    d.textContent = '🥤';
+    d.title = `${i+1}번째 컵`;
+    d.style.cursor = 'pointer';
+    d.onclick = function() { this.classList.toggle('filled'); };
+    grid.appendChild(d);
+  }
+  document.getElementById('res-water').classList.add('show');
+}
+
+const zones = [
+  { name: '준비운동 구역 1', pct: [50,60], color: '#52B788' },
+  { name: '지방 연소 구역 2', pct: [60,70], color: '#9EDA6E' },
+  { name: '유산소 구역 3',   pct: [70,80], color: '#FAC775' },
+  { name: '무산소 구역 4',   pct: [80,90], color: '#F0997B' },
+  { name: '최대 운동 구역 5',pct: [90,100],color: '#E24B4A' },
+];
+
+function calcHR() {
+  const age = parseFloat(document.getElementById('hr-age').value) || 0;
+  const rest = parseFloat(document.getElementById('hr-rest').value) || 0;
+  if (!age || !rest) return;
+  const maxHR = 220 - age;
+  const hrr = maxHR - rest;
+  document.getElementById('hr-max-num').textContent = Math.round(maxHR);
+  const zDiv = document.getElementById('hr-zones');
+  zDiv.innerHTML = zones.map(z => {
+    const lo = Math.round(rest + hrr * z.pct[0] / 100);
+    const hi = Math.round(rest + hrr * z.pct[1] / 100);
+    return `<div class="zone-row">
+      <div class="zone-dot" style="background:${z.color}"></div>
+      <div class="zone-name">${z.name}</div>
+      <div><span class="zone-range">${lo}–${hi}</span><span class="zone-bpm"> bpm</span></div>
+    </div>`;
+  }).join('');
+  document.getElementById('hr-desc').textContent = `최대 심박수 ${Math.round(maxHR)} bpm 기준, 심박 예비량(HRR) ${Math.round(hrr)} bpm을 활용한 카보넨 공식 결과입니다. 지방 연소를 원한다면 구역 2, 심폐 향상이 목표라면 구역 3–4를 유지하세요.`;
+  document.getElementById('res-hr').classList.add('show');
+}
+</script>
+</body>
+</html>
